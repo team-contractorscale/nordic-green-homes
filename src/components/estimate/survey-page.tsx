@@ -48,7 +48,7 @@ export function SurveyPage({ projectType }: { projectType: ProjectType }) {
           <div className="min-w-0 flex-1">
             <SurveyFlow projectType={projectType} onAnswersChange={setAnswers} />
           </div>
-          <EstimateSidebar projectType={projectType} answers={answers} />
+          <EstimateSidebar />
         </div>
       </div>
     </section>

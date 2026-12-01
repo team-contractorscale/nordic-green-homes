@@ -1,7 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Check, Clock, PlayCircle, RefreshCcw, TrendingUp, X } from "lucide-react";
-import { Eyebrow, H2, Placeholder, imgProps } from "@/components/home/shared";
+import { Suspense, lazy } from "react";
+import { ArrowRight, Check, Clock, RefreshCcw, TrendingUp, X } from "lucide-react";
+import { Eyebrow, H2, imgProps } from "@/components/home/shared";
 import { IMAGES } from "@/lib/home-content";
+
+// Same gold line-drawn house as the homepage "More time for living" section. With no progress
+// ref it draws itself on mount; three.js stays out of the main bundle (lazy + dynamic import).
+const HouseLines = lazy(() =>
+  import("@/components/three/HouseLines").then((m) => ({ default: m.HouseLines })),
+);
 
 // Bridge page between the estimate wizard and /result (same order as CS-Web-Template's funnel):
 // explains the complimentary 15-minute call before the visitor sees their number.
@@ -120,7 +127,7 @@ function ResultButton({ tone = "gold" }: { tone?: "gold" | "green" }) {
 function ConsultPage() {
   return (
     <div>
-      {/* 1. Hero + video from Lane */}
+      {/* 1. Hero + 3D line drawing (replaces the pending video from Lane) */}
       <section className="relative isolate overflow-hidden bg-primary pt-36 pb-20 text-white sm:pt-44 sm:pb-24">
         <img
           {...imgProps(IMAGES.hausPatio)}
@@ -144,10 +151,19 @@ function ConsultPage() {
               <ResultButton />
             </div>
           </div>
-          <div className="relative aspect-video overflow-hidden rounded-2xl border border-white/20 bg-black/40 shadow-2xl">
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 text-center">
-              <PlayCircle className="size-16 text-gold" aria-hidden />
-              <Placeholder dark>[Video from Lane — pending]</Placeholder>
+          <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-white/20 bg-primary/70 shadow-2xl backdrop-blur-sm sm:aspect-video">
+            <Suspense fallback={null}>
+              <HouseLines className="absolute inset-0" />
+            </Suspense>
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 bg-gradient-to-t from-primary/90 to-transparent px-6 pt-12 pb-5">
+              <p className="font-serif text-lg leading-snug text-white">
+                Your home, tested against
+                <br />
+                <span className="text-gold">a real budget</span>
+              </p>
+              <span className="text-[10px] font-bold tracking-[0.2em] text-gold uppercase">
+                15 min with Lane
+              </span>
             </div>
           </div>
         </div>

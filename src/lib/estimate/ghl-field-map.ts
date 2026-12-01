@@ -9,7 +9,10 @@
 
 export const ghlFieldMap: Record<string, string> = {
   // ── Computed / meta (auto-set by the app) ──
-  projectType: "QhNOcjRK349mkqOPg9U4", // Project Type (dropdown)
+  // Project Type / Target Timeline / Estimated Budget point at Nordic-only TEXT fields (created
+  // 2026-12-01). The original O'Brien dropdowns (QhNOcjRK349mkqOPg9U4, EmCelWWjJ9caHbNd5WBb,
+  // Xv5zDcrcW98GWT8nHBJJ) only accept O'Brien's options, so every Nordic value was dropped.
+  projectType: "bsplBlaTQGD63Tdu1zEA", // NGH Project Type (text)
   estimateLow: "5lTQLNCuc38KxPQ6jv4m", // Quote (number)
   estimateHigh: "mPVcjGGiVtRrwjE7VrGj", // Estimate – High (text)
   estimateRange: "Q57C7AXxa2nHTxWW1tk2", // Quote Range (text)
@@ -17,8 +20,8 @@ export const ghlFieldMap: Record<string, string> = {
   details: "CZnRAdMA3DtectHXwtA4", // Project Details (large text)
 
   // ── Shared survey questions (asked by both surveys) ──
-  timeline: "EmCelWWjJ9caHbNd5WBb", // Target Timeline (dropdown)
-  budget: "Xv5zDcrcW98GWT8nHBJJ", // Estimated Budget (dropdown)
+  timeline: "kNCeDqUwH7CKZV5zUG1X", // NGH Target Timeline (text)
+  budget: "9hiKgqlUOgUoBASWWK2w", // NGH Estimated Budget (text)
   bedrooms: "hrxMrYmeeXHOeDmBJ0kB", // Bedrooms (dropdown)
   bathrooms: "UMS9uI0qxuSgoX01HZpk", // Bathrooms (dropdown)
   finishLevel: "wkzTofRMHefR9YbuleMa", // Finish Level (dropdown)
@@ -42,14 +45,28 @@ export const ghlFieldMap: Record<string, string> = {
   // ── Contact form (discovery call) ──
   designStage: "ZnW2JK4XlTMRwqJLZc7u", // Current Design Stage (dropdown)
   projectGoals: "A7M2x1w4arz0D4MFJaY2", // Project Goals (large text)
-  preferredNextStep: "4e7aAYQmutKHr2eNsX82", // Preferred Next Step (dropdown)
+  preferredNextStep: "4e7aAYQmutKHr2eNsX82", // Preferred Next Step (text)
+
+  // ── Attribution (CRM attribution bridge, src/lib/attribution.ts; created 2026-12-01) ──
+  leadChannel: "txRLfI1SYdZre4lpcWEz", // Lead Channel
+  utmSource: "QC10aTj297sXYB3R0j9J", // UTM Source
+  utmMedium: "HZm76lCAQX7ZFuk57sfM", // UTM Medium
+  utmCampaign: "2BtKSn1vc2oLAe3PRcUa", // UTM Campaign
+  utmKeyword: "KvVZ1tIPDscA7FahCPnd", // UTM Keyword
+  utmContent: "MFYzLNfAyo0khCu2ZIao", // UTM Content
+  utmMatchType: "ZAbwd8Pg0WzRDhgR6p4s", // UTM Match Type
+  gclid: "tid5XWAoho6NYfAFBFKO", // Google Click Identifier (GCLID) — "GCLID" is reserved by GHL
+  fbClickId: "OzVZgSIfTm8uxj5OkiSB", // FBCLID
+  sessionSource: "luFVfpwGAy8TxDxFufjj", // Session Source
+  sourceUrl: "7ebLDvKnnZqWbqMJb7FH", // Landing Page URL
+  referrer: "8xcFKOWTarrwjJxNL5eQ", // Referrer
 };
 
 // {{contact.xxx}} merge tags for the fields above — usable in GHL workflows/emails.
 export const ghlMergeTagMap: Record<string, string> = {
-  timeline: "{{contact.target_timeline}}",
-  budget: "{{contact.estimated_budget}}",
-  projectType: "{{contact.project_type}}",
+  timeline: "{{contact.ngh_target_timeline}}",
+  budget: "{{contact.ngh_estimated_budget}}",
+  projectType: "{{contact.ngh_project_type}}",
   estimateLow: "{{contact.quote}}",
   estimateHigh: "{{contact.estimate_high}}",
   estimateRange: "{{contact.quote_range}}",
@@ -73,41 +90,21 @@ export const ghlMergeTagMap: Record<string, string> = {
   designStage: "{{contact.current_design_stage}}",
   projectGoals: "{{contact.project_goals}}",
   preferredNextStep: "{{contact.preferred_next_step}}",
+  leadChannel: "{{contact.lead_channel}}",
+  utmSource: "{{contact.utm_source}}",
+  utmMedium: "{{contact.utm_medium}}",
+  utmCampaign: "{{contact.utm_campaign}}",
+  utmKeyword: "{{contact.utm_keyword}}",
+  utmContent: "{{contact.utm_content}}",
+  utmMatchType: "{{contact.utm_match_type}}",
+  gclid: "{{contact.google_click_identifier_gclid}}",
+  fbClickId: "{{contact.fbclid}}",
+  sessionSource: "{{contact.session_source}}",
+  sourceUrl: "{{contact.landing_page_url}}",
+  referrer: "{{contact.referrer}}",
 };
 
 // Dropdown fields only store a value that matches one of their options; /audit flags any survey
-// option that doesn't. Copied from the same API read.
-// Dropdown fields only store a value that matches one of their options; /audit flags any survey
-// option that doesn't. These must match the options configured in HighLevel for the three fields
-// the client created (budget, timeline, projectType). Re-sync after any HighLevel option change.
-export const ghlFieldOptions: Record<string, readonly string[]> = {
-  // "When would you like to get started?" — sent by both estimate surveys
-  timeline: [
-    "As Soon As Possible",
-    "Within 3-6 Months",
-    "Within 6-12 Months",
-    "Just Gathering Information",
-  ],
-  // "What is your estimated budget?" — sent by both estimate surveys (custom-home + garden-suite ranges)
-  budget: [
-    "$300,000 - $450,000",
-    "$450,000 - $600,000",
-    "$600,000 - $800,000",
-    "$800,000+",
-    "$1,000,000 - $1,500,000",
-    "$1,500,000 - $2,000,000",
-    "$2,000,000 - $3,000,000",
-    "$3,000,000 - $4,000,000",
-    "$4,000,000+",
-  ],
-  // "Project Type" — sent by estimate surveys (survey.label) AND the contact form (SERVICES titles)
-  projectType: [
-    "Luxury Custom Home",
-    "Garden Suite",
-    "Luxury Custom Homes",
-    "Garden Suites",
-    "Passive Home Builder BC",
-    "High-Performance Homes",
-    "Design and Interiors",
-  ],
-};
+// option that doesn't. Every survey dropdown (bedrooms, finishLevel, …) matched HighLevel on
+// 2026-12-01; projectType / timeline / budget are now TEXT fields, so nothing is listed here.
+export const ghlFieldOptions: Record<string, readonly string[]> = {};

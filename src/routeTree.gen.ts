@@ -26,6 +26,7 @@ import { Route as AboutUsIndexRouteImport } from './routes/about-us.index'
 import { Route as AboutUsOurApproachRouteImport } from './routes/about-us.our-approach'
 import { Route as AboutUsWhyChooseUsRouteImport } from './routes/about-us.why-choose-us'
 import { Route as ApiAuditLoginRouteImport } from './routes/api.audit-login'
+import { Route as ApiLeadTagsRouteImport } from './routes/api.lead-tags'
 import { Route as EstimateIndexRouteImport } from './routes/estimate.index'
 import { Route as EstimateCustomHomeRouteImport } from './routes/estimate.custom-home'
 import { Route as EstimateGardenSuiteRouteImport } from './routes/estimate.garden-suite'
@@ -130,6 +131,11 @@ const AboutUsWhyChooseUsRoute = AboutUsWhyChooseUsRouteImport.update({
 const ApiAuditLoginRoute = ApiAuditLoginRouteImport.update({
   id: '/api/audit-login',
   path: '/api/audit-login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiLeadTagsRoute = ApiLeadTagsRouteImport.update({
+  id: '/api/lead-tags',
+  path: '/api/lead-tags',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EstimateIndexRoute = EstimateIndexRouteImport.update({
@@ -260,6 +266,7 @@ export interface FileRoutesByFullPath {
   '/about-us/our-approach': typeof AboutUsOurApproachRoute
   '/about-us/why-choose-us': typeof AboutUsWhyChooseUsRoute
   '/api/audit-login': typeof ApiAuditLoginRoute
+  '/api/lead-tags': typeof ApiLeadTagsRoute
   '/estimate/custom-home': typeof EstimateCustomHomeRoute
   '/estimate/garden-suite': typeof EstimateGardenSuiteRoute
   '/floorplans/modern-belgian-farmhouse': typeof FloorplansModernBelgianFarmhouseRoute
@@ -299,6 +306,7 @@ export interface FileRoutesByTo {
   '/about-us/our-approach': typeof AboutUsOurApproachRoute
   '/about-us/why-choose-us': typeof AboutUsWhyChooseUsRoute
   '/api/audit-login': typeof ApiAuditLoginRoute
+  '/api/lead-tags': typeof ApiLeadTagsRoute
   '/estimate/custom-home': typeof EstimateCustomHomeRoute
   '/estimate/garden-suite': typeof EstimateGardenSuiteRoute
   '/floorplans/modern-belgian-farmhouse': typeof FloorplansModernBelgianFarmhouseRoute
@@ -339,6 +347,7 @@ export interface FileRoutesById {
   '/about-us/our-approach': typeof AboutUsOurApproachRoute
   '/about-us/why-choose-us': typeof AboutUsWhyChooseUsRoute
   '/api/audit-login': typeof ApiAuditLoginRoute
+  '/api/lead-tags': typeof ApiLeadTagsRoute
   '/estimate/custom-home': typeof EstimateCustomHomeRoute
   '/estimate/garden-suite': typeof EstimateGardenSuiteRoute
   '/floorplans/modern-belgian-farmhouse': typeof FloorplansModernBelgianFarmhouseRoute
@@ -380,6 +389,7 @@ export interface FileRouteTypes {
     | '/about-us/our-approach'
     | '/about-us/why-choose-us'
     | '/api/audit-login'
+    | '/api/lead-tags'
     | '/estimate/custom-home'
     | '/estimate/garden-suite'
     | '/floorplans/modern-belgian-farmhouse'
@@ -419,6 +429,7 @@ export interface FileRouteTypes {
     | '/about-us/our-approach'
     | '/about-us/why-choose-us'
     | '/api/audit-login'
+    | '/api/lead-tags'
     | '/estimate/custom-home'
     | '/estimate/garden-suite'
     | '/floorplans/modern-belgian-farmhouse'
@@ -458,6 +469,7 @@ export interface FileRouteTypes {
     | '/about-us/our-approach'
     | '/about-us/why-choose-us'
     | '/api/audit-login'
+    | '/api/lead-tags'
     | '/estimate/custom-home'
     | '/estimate/garden-suite'
     | '/floorplans/modern-belgian-farmhouse'
@@ -498,6 +510,7 @@ export interface RootRouteChildren {
   AboutUsOurApproachRoute: typeof AboutUsOurApproachRoute
   AboutUsWhyChooseUsRoute: typeof AboutUsWhyChooseUsRoute
   ApiAuditLoginRoute: typeof ApiAuditLoginRoute
+  ApiLeadTagsRoute: typeof ApiLeadTagsRoute
   EstimateCustomHomeRoute: typeof EstimateCustomHomeRoute
   EstimateGardenSuiteRoute: typeof EstimateGardenSuiteRoute
   FloorplansModernBelgianFarmhouseRoute: typeof FloorplansModernBelgianFarmhouseRoute
@@ -640,6 +653,13 @@ declare module '@tanstack/react-router' {
       path: '/api/audit-login'
       fullPath: '/api/audit-login'
       preLoaderRoute: typeof ApiAuditLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/lead-tags': {
+      id: '/api/lead-tags'
+      path: '/api/lead-tags'
+      fullPath: '/api/lead-tags'
+      preLoaderRoute: typeof ApiLeadTagsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/estimate/': {
@@ -802,6 +822,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutUsOurApproachRoute: AboutUsOurApproachRoute,
   AboutUsWhyChooseUsRoute: AboutUsWhyChooseUsRoute,
   ApiAuditLoginRoute: ApiAuditLoginRoute,
+  ApiLeadTagsRoute: ApiLeadTagsRoute,
   EstimateCustomHomeRoute: EstimateCustomHomeRoute,
   EstimateGardenSuiteRoute: EstimateGardenSuiteRoute,
   FloorplansModernBelgianFarmhouseRoute: FloorplansModernBelgianFarmhouseRoute,

@@ -2,6 +2,15 @@
 // Wired to the CRM external-tracking endpoint using the connected
 // trackingId / locationId / projectId from the form-tracking integration.
 
+import {
+  ATTRIBUTION_FIELD_IDS,
+  ATTRIBUTION_LABELS,
+  buildAttributionNote,
+  channelTag,
+  getAttribution,
+  type Attribution,
+} from "./attribution";
+
 type StandardTrackingFieldKey = string;
 type RegisteredCustomFieldId = string;
 type TrackingCustomField = { value?: unknown; label: string };
@@ -31,12 +40,15 @@ export const postTrackingEvent = (
     imageDataFields?: Record<RegisteredCustomFieldId, TrackingImageDataField>;
   } = {},
 ) => {
-  const { customFields = {}, fileFields = {}, imageDataFields = {} } = options;
+  const { fileFields = {}, imageDataFields = {} } = options;
+  const customFields = { ...options.customFields };
   const eventPayload = {
     ...trackingPayload,
     formData: { ...trackingPayload.formData },
     formLabels: { ...trackingPayload.formLabels },
   };
+  const summary = String(customFields[CUSTOM_FIELD_IDS.projectDetails]?.value ?? "");
+  const attribution = attachAttribution(eventPayload, customFields);
   const body = new FormData();
 
   for (const [key, field] of Object.entries(customFields)) {
@@ -81,14 +93,81 @@ export const postTrackingEvent = (
     return;
   }
 
+  const fd = eventPayload.formData;
+  const str = (v: unknown) => (typeof v === "string" ? v : "");
   fetch(TRACKING_ENDPOINT, {
     method: "POST",
     headers: {
       version: "2021-07-28",
     },
     body,
-  }).catch(() => {}); // Fire-and-forget — don't block form UX
+  })
+    .catch(() => {})
+    // Then tags + timeline note via our server (CS-Web-Template parity). Sent after the tracking
+    // event so the upsert finds the contact it created rather than racing it.
+    .then(() =>
+      fetch("/api/lead-tags", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        keepalive: true,
+        body: JSON.stringify({
+          formId: trackingPayload["formId"],
+          email: str(fd["email"]),
+          phone: str(fd["phone"]),
+          firstName: str(fd["first_name"]),
+          lastName: str(fd["last_name"]),
+          summary,
+          attribution,
+        }),
+      }),
+    )
+    .catch(() => {}); // Fire-and-forget — don't block form UX
 };
+
+// CRM attribution bridge (src/lib/attribution.ts). Every submission gets:
+// - formData `lead_channel` + `utm_*` / click-id keys (visible on the form submission record)
+// - each value in its own contact custom field, once ATTRIBUTION_FIELD_IDS has ids
+// - the full attribution note appended to Project Details (a field that already exists)
+function attachAttribution(
+  eventPayload: {
+    formData: Record<string, unknown>;
+    formLabels: Record<string, string>;
+    properties?: unknown;
+  },
+  customFields: Record<string, TrackingCustomField>,
+): Attribution {
+  const a = getAttribution();
+  const tag = channelTag(a);
+  const props = (eventPayload.properties ?? {}) as Record<string, unknown>;
+  const formName = String(props["formName"] ?? "Website form");
+  const values: Partial<Record<keyof Attribution | "leadChannel", string>> = {
+    ...a,
+    leadChannel: tag,
+  };
+
+  for (const [key, value] of Object.entries(values) as [
+    keyof typeof ATTRIBUTION_LABELS,
+    string,
+  ][]) {
+    if (!value) continue;
+    const snake = key.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
+    eventPayload.formData[snake] = value;
+    eventPayload.formLabels[snake] = ATTRIBUTION_LABELS[key];
+    const id = ATTRIBUTION_FIELD_IDS[key];
+    if (id) customFields[id] = { value, label: ATTRIBUTION_LABELS[key] };
+  }
+
+  const note = buildAttributionNote(formName, a);
+  const detailsId = CUSTOM_FIELD_IDS.projectDetails;
+  const existing = customFields[detailsId]?.value;
+  customFields[detailsId] = {
+    value: existing ? `${String(existing)}\n\n${note}` : note,
+    label: "Project Details",
+  };
+
+  eventPayload.properties = { ...props, leadChannel: tag, attribution: a };
+  return a;
+}
 
 // Reuse the published site's analytics session (set by /__vibe/analytics.js) so the
 // submission joins the visit's page views; fall back to a fresh id when it is absent
@@ -103,9 +182,9 @@ export const getTrackingSessionId = () => {
 
 // Custom field IDs returned by register_custom_field for the discovery form.
 export const CUSTOM_FIELD_IDS = {
-  projectType: "QhNOcjRK349mkqOPg9U4",
-  targetTimeline: "EmCelWWjJ9caHbNd5WBb",
-  estimatedBudget: "Xv5zDcrcW98GWT8nHBJJ",
+  projectType: "bsplBlaTQGD63Tdu1zEA",
+  targetTimeline: "kNCeDqUwH7CKZV5zUG1X",
+  estimatedBudget: "9hiKgqlUOgUoBASWWK2w",
   propertyLocation: "MmloWfeY4uxourKWTLin",
   projectDetails: "CZnRAdMA3DtectHXwtA4",
   // Contact form — individual fields (registered 2026-10-28)

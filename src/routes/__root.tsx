@@ -15,6 +15,7 @@ import appCss from "../styles.css?url";
 import { reportVibeError } from "../lib/vibe-error-reporting";
 import { SiteHeader, SiteFooter, StickyMobileCTA } from "../components/layout/SiteLayout";
 import { REDIRECTS } from "../lib/redirects";
+import { captureAttribution } from "../lib/attribution";
 
 function NotFoundComponent() {
   // Green band so the floating white-text header stays readable.
@@ -147,6 +148,11 @@ function RootComponent() {
   const internal = useRouterState({
     select: (s) => s.location.pathname.startsWith("/audit"),
   });
+  // CRM attribution bridge: first-touch UTM / click-id capture on whatever page they land on.
+  const href = useRouterState({ select: (s) => s.location.href });
+  useEffect(() => {
+    captureAttribution();
+  }, [href]);
 
   if (internal) {
     return (
