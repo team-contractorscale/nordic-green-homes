@@ -310,8 +310,8 @@ export function SiteFooter() {
               Terms
             </Link>
           </div>
-          <a href="https://contractorscale.com" className="transition-colors hover:text-gold">
-            Website by ContractorScale.com
+          <a href="https://contractorscale.com/locations/canada" title="Website and marketing services for Canadian custom builders by Contractor Scale" className="transition-colors hover:text-gold">
+            Website by Contractor Scale Canada
           </a>
         </div>
       </div>
